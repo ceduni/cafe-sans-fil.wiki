@@ -1,6 +1,11 @@
-# 🗃️ Schemas (Base de données)
+# 🗃️ Schemas
 
 Ce document présente la structure de notre BD MongoDB.
+
+Pour plus de détails sur les routes et les fonctionnalités de notre API, vous pouvez consulter notre documentation disponible via Swagger UI et ReDoc aux adresses suivantes :  
+
+- Swagger UI : [cafesansfil-api.onrender.com/docs](https://cafesansfil-api.onrender.com/docs)  
+- ReDoc : [cafesansfil-api.onrender.com/redoc](https://cafesansfil-api.onrender.com/redoc)  
 
 ## Collections
 
@@ -8,157 +13,151 @@ Ce document présente la structure de notre BD MongoDB.
 
 ```json
 {
-  "user_id": "string (UUID) (Unique)",
-  "email": "string (Unique)",
-  "matricule": "string (Unique)",
-  "username": "string (Unique)",
-  "hashed_password": "string (hashed)",
-  "first_name": "string",
-  "last_name": "string"
+  "user_id": "UUID",
+  "email": "String (unique, indexed, email format)",
+  "matricule": "String (unique, indexed)",
+  "username": "String (unique, indexed)",
+  "hashed_password": "String",
+  "first_name": "String (indexed)",
+  "last_name": "String (indexed)",
+  "photo_url": "String (optional)",
+  "failed_login_attempts": "Int32",
+  "last_failed_login_attempt": "DateTime (optional)",
+  "lockout_until": "DateTime (optional)",
+  "is_active": "Boolean"
 }
-
 ```
-
-- **user_id**: Une chaîne unique (UUID) pour identifier chaque utilisateur.
-- **email**: L'email de l'utilisateur.
-- **matricule**: Matricule de l'étudiant.
-- **username**: Nom d'utilisateur choisi par l'étudiant pour se connecter.
-- **hashed_password**: Mot de passe de l'utilisateur, qui sera haché avant d'être stocké pour des raisons de sécurité.
-- **first_name**: Prénom de l'utilisateur.
-- **last_name**: Nom de famille de l'utilisateur.
-
-<br>
 
 ### Cafe
 
 ```json
 {
-  "cafe_id": "string (UUID) (Unique)",
-  "name": "string",
-  "description": "string (Optional)",
-  "image_url": "string (Optional)",
-  "faculty": "string",
-  "location": "string",
-  "is_open": "bool",
+  "cafe_id": "UUID",
+  "name": "String (unique, indexed)",
+  "slug": "String (unique, indexed)",
+  "description": "String (indexed)",
+  "image_url": "String (optional)",
+  "faculty": "String (indexed)",
+  "is_open": "Boolean",
+  "status_message": "String (optional)",
   "opening_hours": [
-    {
-      "day": "string",
-      "blocks": [
-        {
-          "start": "string (HH:mm format)",
-          "end": "string (HH:mm format)" 
-        }
-      ]
-    }
+      {
+          "day": "Enum (Days of week)",
+          "blocks": [
+              {
+                  "start": "String (HH:mm format)",
+                  "end": "String (HH:mm format)"
+              }
+          ]
+      }
   ],
+  "location": {
+      "pavillon": "String (indexed)",
+      "local": "String (indexed)"
+  },
   "contact": {
-    "email": "string (Optional)",
-    "phone_number": "string (Optional)",
-    "website": "string (Optional)"
+      "email": "String (optional, email format)",
+      "phone_number": "String (optional)",
+      "website": "String (optional)"
   },
   "social_media": [
-    {
-      "platform_name": "string (Optional)",
-      "link": "string (Optional)"
-    }
+      {
+          "platform_name": "String",
+          "link": "String"
+      }
   ],
   "payment_methods": [
-    {
-      "method": "string",
-      "minimum": "double (Optional)"
-    }
+      {
+          "method": "String",
+          "minimum": "Decimal128 (optional)"
+      }
+  ],
+  "additional_info": [
+      {
+          "type": "String",
+          "value": "String",
+          "start": "DateTime (optional)",
+          "end": "DateTime (optional)"
+      }
   ],
   "staff": [
-    {
-      "user_id": "string (UUID)",
-      "role": "string (e.g., 'benevole', 'admin')"
-    }
+      {
+          "username": "String (unique, indexed)",
+          "role": "Enum ('Bénévole', 'Admin')"
+      }
   ],
   "menu_items": [
-    {
-      "item_id": "string (UUID) (Unique)",
-      "name": "string",
-      "description": "string (Optional)",
-      "image_url": "string (Optional)",
-      "price": "double",
-      "is_available": "bool",
-      "category": "string (Optional)",
-      "additional_info_menu": {
-        "key": "string (Optional)",
-        "value": "string (Optional)"
+      {
+          "item_id": "UUID",
+          "name": "String (unique, indexed)",
+          "slug": "String (optional, unique, indexed)",
+          "tags": ["String"],
+          "description": "String (indexed)",
+          "image_url": "String (optional)",
+          "price": "Decimal128",
+          "in_stock": "Boolean",
+          "category": "String (indexed)",
+          "options": [
+              {
+                  "type": "String",
+                  "value": "String",
+                  "fee": "Decimal128"
+              }
+          ]
       }
-    }
-  ],
-  "additional_info_cafe": [
-    {
-      "key": "string (Optional)",
-      "value": "string (Optional)"
-    }
   ]
 }
-```
 
-- **cafe_id**: Un identifiant unique (UUID) pour chaque café.
-- **name**: Nom du café.
-- **description**: Brève description du café.
-- **image_url**: URL d'une image représentative du café.
-- **faculty**: Faculté à laquelle le café est associé.
-- **location**: L'emplacement précis du café sur le campus.
-- **is_open**: Booléen indiquant si le café est actuellement ouvert ou fermé.
-- **opening_hours**: Les heures d'ouverture pour chaque jour, présentées sous forme de blocs horaires.
-- **contact**: Informations de contact telles que le numéro de téléphone, l'email, le site web.
-- **social_media**: Réseaux sociaux associés au café (e.g., Facebook, Instagram).
-- **payment_methods**: Les méthodes de paiement acceptées par le café et les montants minimums associés.
-- **staff**: Liste des membres du personnel travaillant au café.
-- **menu_items**: Liste des éléments disponibles dans le menu du café.
-- **additional_info_menu**: Informations supplémentaires concernant l'élément du menu. Par exemple, cela pourrait inclure les tailles disponibles pour certains articles, ou d'autres détails spécifiques.
-- **additional_info_cafe**: Informations supplémentaires ou attributs uniques que certains cafés pourraient avoir. Par exemple, s'il y a des promotions spéciales, des événements ou toute autre information pertinente.
-  
-<br>
+```
 
 ### Order
 
 ```json
 {
-  "order_id": "string (UUID) (Unique)",
-  "user_id": "string (UUID)",
-  "cafe_id": "string (UUID)",
+  "order_id": "UUID",
+  "order_number": "Int32 (unique, indexed)",
+  "cafe_name": "String",
+  "cafe_slug": "String",
+  "cafe_image_url": "String (optional)",
+  "user_username": "String",
   "items": [
     {
-      "item_id": "string (UUID)",
-      "quantity": "int",
-      "item_price": "double"
+      "item_name": "String",
+      "item_slug": "String",
+      "item_image_url": "String (optional)",
+      "quantity": "Int32",
+      "item_price": "Decimal128",
+      "options": [
+        {
+          "type": "String",
+          "value": "String",
+          "fee": "Decimal128"
+        }
+      ]
     }
   ],
-  "total_price": "double",
-  "status": "string (e.g., 'placed', 'ready', 'completed', 'cancelled')",
-  "order_timestamp": "date"
+  "total_price": "Decimal128",
+  "status": "Enum ('Placée', 'Prête', 'Complétée', 'Annulée')",
+  "created_at": "DateTime",
+  "updated_at": "DateTime"
 }
 ```
 
-- **order_id**: Un identifiant unique (UUID) pour chaque commande.
-- **user_id**: L'identifiant de l'utilisateur qui a passé la commande.
-- **cafe_id**: L'identifiant du café où la commande a été passée.
-- **items**: Les articles que l'utilisateur a commandés.
-- **total_price**: Prix total de la commande.
-- **status**: État actuel de la commande (e.g., "placed", "ready", "completed", "cancelled").
-- **order_time**: Heure à laquelle la commande a été passée.
-- **completion_time**: Heure à laquelle la commande a été complétée.
 
 ### 📝 Notes sur les Statuts de Commande
 
 Chaque commande traverse différents statuts qui indiquent sa progression :
 
-- **🔄 placed**: 
+- **🔄 Placée**: 
   - **Définition** : La commande est enregistrée mais n'est pas encore traitée par le café.
   
-- **✅ ready**: 
+- **✅ Prête**: 
   - **Définition** : La commande a été traitée et est prête à être récupérée par le client.
 
-- **✔️ completed**: 
+- **✔️ Complétée**: 
   - **Définition** : La commande a été récupérée par le client et est considérée comme terminée.
 
-- **❌ cancelled**: 
+- **❌ Annulée**: 
   - **Définition** : La commande a été annulée.
   - **Détails** : 
     - Peut se produire automatiquement si la commande n'est pas traitée ou récupérée dans le délai d'une heure.
