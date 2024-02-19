@@ -35,6 +35,8 @@ Ce document présente la structure de notre BD MongoDB.
   "cafe_id": "UUID",
   "name": "String (unique, indexed)",
   "slug": "String (unique, indexed)",
+  "previous_slugs": ["String"],
+  "features": ["String"],
   "description": "String (indexed)",
   "image_url": "String (optional)",
   "faculty": "String (indexed)",
@@ -53,7 +55,11 @@ Ce document présente la structure de notre BD MongoDB.
   ],
   "location": {
       "pavillon": "String (indexed)",
-      "local": "String (indexed)"
+      "local": "String (indexed)",
+      "geometry": {
+          "type": "String",
+          "coordinates": ["Decimal128"] 
+      }
   },
   "contact": {
       "email": "String (optional, email format)",
